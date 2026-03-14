@@ -1,0 +1,1006 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="PsicoGrado">
+<meta name="theme-color" content="#08080f">
+<title>PsicoGrado · UNAV</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&family=IBM+Plex+Mono:wght@300;400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#08080f;--bg1:#0e0e1c;--bg2:#13132200;--card:rgba(255,255,255,0.038);
+  --border:rgba(255,255,255,0.07);--border2:rgba(255,255,255,0.13);
+  --t1:rgba(255,255,255,0.88);--t2:rgba(255,255,255,0.48);--t3:rgba(255,255,255,0.25);
+  --gold:#d4a853;--gold2:#e8c07a;--gold-bg:rgba(212,168,83,0.12);
+  --red:#f87171;--green:#4ade80;--blue:#60a5fa;
+  --font-head:'Syne',sans-serif;--font-body:'DM Sans',sans-serif;--font-mono:'IBM Plex Mono',monospace;
+  --radius:12px;--radius-lg:18px;--panel-w:380px;
+  --safe-top:env(safe-area-inset-top,0px);--safe-bot:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{height:100%;overflow:hidden}
+body{font-family:var(--font-body);background:var(--bg);color:var(--t1);height:100%;overflow:hidden;overscroll-behavior:none}
+
+/* ── NOISE TEXTURE ── */
+body::before{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");pointer-events:none;z-index:0;opacity:.6}
+
+/* ── SHELL ── */
+#shell{display:flex;flex-direction:column;height:100%;position:relative;z-index:1}
+
+/* ── HEADER ── */
+#hdr{display:flex;align-items:center;gap:12px;padding:0 16px;height:56px;border-bottom:0.5px solid var(--border);flex-shrink:0;padding-top:var(--safe-top)}
+#logo{display:flex;align-items:center;gap:8px;font-family:var(--font-head);font-size:17px;font-weight:600;letter-spacing:-.2px;white-space:nowrap}
+#logo span{color:var(--gold)}
+.logo-dot{width:8px;height:8px;border-radius:50%;background:var(--gold);display:inline-block;margin-right:2px;box-shadow:0 0 8px var(--gold)}
+#search-wrap{flex:1;position:relative;max-width:300px}
+#search{width:100%;background:var(--card);border:0.5px solid var(--border);border-radius:20px;color:var(--t1);font-family:var(--font-body);font-size:13px;padding:7px 12px 7px 32px;outline:none;transition:border-color .2s}
+#search:focus{border-color:var(--border2)}
+#search::placeholder{color:var(--t3)}
+.s-ico{position:absolute;left:10px;top:50%;transform:translateY(-50%);opacity:.3;pointer-events:none}
+#nav-tabs{display:flex;gap:2px;margin-left:auto}
+.nav-tab{background:none;border:none;color:var(--t3);font-family:var(--font-body);font-size:12px;padding:6px 12px;border-radius:8px;cursor:pointer;transition:all .15s}
+.nav-tab:hover{color:var(--t1);background:var(--card)}
+.nav-tab.on{color:var(--gold);background:var(--gold-bg)}
+@media(max-width:600px){#nav-tabs{display:none}#search-wrap{max-width:none}}
+
+/* ── MAIN AREA ── */
+#main{flex:1;display:flex;overflow:hidden;position:relative}
+
+/* ── GRAPH VIEW ── */
+#graph-view{flex:1;display:flex;flex-direction:column;overflow:hidden;position:relative}
+#graph-toolbar{display:flex;align-items:center;gap:8px;padding:8px 14px;flex-shrink:0;flex-wrap:wrap}
+.yr-btn{background:var(--card);border:0.5px solid var(--border);border-radius:16px;color:var(--t2);font-size:11px;padding:4px 11px;cursor:pointer;transition:all .14s;font-family:var(--font-body)}
+.yr-btn:hover{color:var(--t1)}
+.yr-btn.on{background:var(--gold-bg);color:var(--gold);border-color:rgba(212,168,83,.3)}
+#area-legend{display:flex;gap:8px;flex-wrap:wrap;padding:0 14px 8px;flex-shrink:0}
+.al-item{display:flex;align-items:center;gap:5px;font-size:10.5px;color:var(--t2);cursor:pointer;padding:3px 8px;border-radius:10px;border:0.5px solid transparent;transition:all .14s}
+.al-item:hover,.al-item.hi{color:var(--t1);border-color:var(--border)}
+.al-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+#graph-svg{width:100%;flex:1;cursor:grab;display:block}
+#graph-svg:active{cursor:grabbing}
+#graph-hint{position:absolute;bottom:60px;left:50%;transform:translateX(-50%);font-size:11px;color:var(--t3);pointer-events:none;font-family:var(--font-mono);white-space:nowrap}
+@media(max-width:600px){#graph-hint{display:none}}
+
+/* ── PROGRESS VIEW ── */
+#progress-view{flex:1;overflow-y:auto;padding:20px 16px;display:none}
+#progress-view.active{display:block}
+.section-title{font-family:var(--font-head);font-size:15px;font-weight:600;color:var(--t1);margin-bottom:14px;letter-spacing:-.2px}
+.stats-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:24px}
+.stat-card{background:var(--card);border:0.5px solid var(--border);border-radius:var(--radius);padding:14px;text-align:center}
+.stat-num{font-family:var(--font-head);font-size:22px;font-weight:600;color:var(--gold)}
+.stat-lbl{font-size:11px;color:var(--t2);margin-top:3px}
+.area-prog{margin-bottom:10px}
+.ap-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:5px}
+.ap-name{font-size:12px;color:var(--t1)}
+.ap-pct{font-size:11px;color:var(--t2);font-family:var(--font-mono)}
+.ap-bar{height:5px;background:rgba(255,255,255,0.06);border-radius:3px;overflow:hidden}
+.ap-fill{height:100%;border-radius:3px;transition:width .4s ease}
+.subj-checklist{display:grid;gap:6px}
+.sc-item{display:flex;align-items:center;gap:10px;background:var(--card);border:0.5px solid var(--border);border-radius:10px;padding:10px 12px;cursor:pointer;transition:background .15s}
+.sc-item:hover{background:rgba(255,255,255,0.055)}
+.sc-check{width:18px;height:18px;border-radius:5px;border:1.5px solid var(--border2);display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .15s}
+.sc-check.done{background:var(--gold);border-color:var(--gold)}
+.sc-name{font-size:13px;flex:1}
+.sc-meta{font-size:11px;color:var(--t2);font-family:var(--font-mono)}
+
+/* ── PLANNER VIEW ── */
+#planner-view{flex:1;overflow-y:auto;padding:20px 16px;display:none}
+#planner-view.active{display:block}
+.task-input-row{display:flex;gap:8px;margin-bottom:16px}
+#task-input{flex:1;background:var(--card);border:0.5px solid var(--border);border-radius:10px;color:var(--t1);font-family:var(--font-body);font-size:13px;padding:10px 14px;outline:none}
+#task-input:focus{border-color:var(--border2)}
+#task-subj-sel{background:var(--card);border:0.5px solid var(--border);border-radius:10px;color:var(--t2);font-family:var(--font-body);font-size:12px;padding:10px 10px;outline:none;max-width:140px}
+#task-subj-sel option{background:#1a1a2e;color:var(--t1)}
+#add-task-btn{background:var(--gold-bg);border:0.5px solid rgba(212,168,83,.3);border-radius:10px;color:var(--gold);font-family:var(--font-body);font-size:13px;padding:10px 16px;cursor:pointer;white-space:nowrap}
+.task-list{display:flex;flex-direction:column;gap:7px}
+.task-item{display:flex;align-items:center;gap:10px;background:var(--card);border:0.5px solid var(--border);border-radius:10px;padding:11px 13px;transition:all .15s}
+.task-check{width:18px;height:18px;border-radius:50%;border:1.5px solid var(--border2);flex-shrink:0;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s}
+.task-check.done{background:var(--green);border-color:var(--green)}
+.task-text{flex:1;font-size:13px;transition:opacity .2s}
+.task-text.done{opacity:.35;text-decoration:line-through}
+.task-badge{font-size:10px;padding:2px 7px;border-radius:8px;color:var(--t2);background:rgba(255,255,255,0.06);white-space:nowrap}
+.task-del{background:none;border:none;color:var(--t3);cursor:pointer;font-size:16px;padding:2px 4px;transition:color .1s}
+.task-del:hover{color:var(--red)}
+.task-date{font-size:10px;color:var(--t3);font-family:var(--font-mono)}
+#planner-empty{text-align:center;color:var(--t3);font-size:13px;padding:40px 20px}
+
+/* ── SUBJECT PANEL ── */
+#subject-panel{position:absolute;top:0;right:0;bottom:0;width:var(--panel-w);background:var(--bg1);border-left:0.5px solid var(--border);transform:translateX(100%);transition:transform .3s cubic-bezier(.4,0,.2,1);display:flex;flex-direction:column;z-index:20;overflow:hidden}
+#subject-panel.open{transform:translateX(0)}
+@media(max-width:700px){
+  #subject-panel{top:auto;left:0;right:0;bottom:0;width:100%;height:78vh;border-left:none;border-top:0.5px solid var(--border);border-radius:18px 18px 0 0;transform:translateY(100%)}
+  #subject-panel.open{transform:translateY(0)}
+}
+#sp-header{padding:16px 16px 0;flex-shrink:0}
+.sp-drag{width:36px;height:3px;background:var(--border2);border-radius:2px;margin:0 auto 14px;display:none}
+@media(max-width:700px){.sp-drag{display:block}}
+.sp-area-badge{display:inline-block;font-size:10px;padding:3px 9px;border-radius:10px;margin-bottom:8px;font-family:var(--font-mono)}
+#sp-title{font-family:var(--font-head);font-size:17px;font-weight:600;line-height:1.25;margin-bottom:6px}
+.sp-meta{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.sp-pill{font-size:10.5px;color:var(--t2);background:var(--card);border:0.5px solid var(--border);border-radius:8px;padding:3px 9px;font-family:var(--font-mono)}
+.sp-tabs{display:flex;border-bottom:0.5px solid var(--border);flex-shrink:0;padding:0 16px}
+.sp-tab{background:none;border:none;color:var(--t2);font-family:var(--font-body);font-size:12px;padding:9px 10px;cursor:pointer;border-bottom:1.5px solid transparent;transition:all .15s;margin-bottom:-0.5px}
+.sp-tab:hover{color:var(--t1)}
+.sp-tab.on{color:var(--gold);border-bottom-color:var(--gold)}
+.sp-body{flex:1;overflow-y:auto;padding:16px}
+#sp-close{position:absolute;top:14px;right:14px;background:var(--card);border:0.5px solid var(--border);border-radius:8px;color:var(--t2);font-size:18px;width:30px;height:30px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .15s}
+#sp-close:hover{color:var(--t1)}
+
+/* ── SP TABS CONTENT ── */
+.sp-pane{display:none}
+.sp-pane.on{display:block}
+.sp-desc{font-size:13px;color:var(--t2);line-height:1.7;margin-bottom:14px;padding:12px;background:var(--card);border-radius:10px;border:0.5px solid var(--border)}
+.related-list{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
+.rel-tag{font-size:11px;padding:4px 10px;border-radius:10px;cursor:pointer;transition:all .15s;border:0.5px solid var(--border)}
+.rel-tag:hover{border-color:var(--border2)}
+
+/* Bibliography */
+.bib-item{background:var(--card);border:0.5px solid var(--border);border-radius:10px;padding:12px;margin-bottom:8px}
+.bib-title{font-size:12.5px;color:var(--t1);margin-bottom:3px;line-height:1.4;font-style:italic}
+.bib-authors{font-size:11px;color:var(--t2);margin-bottom:2px}
+.bib-pub{font-size:10.5px;color:var(--t3);font-family:var(--font-mono)}
+.bib-type{font-size:9.5px;padding:2px 7px;border-radius:6px;float:right;margin-left:8px}
+.bib-type.manual{background:rgba(96,165,250,.15);color:#60a5fa}
+.bib-type.libro{background:rgba(74,222,128,.12);color:#4ade80}
+.bib-type.articulo{background:rgba(212,168,83,.12);color:var(--gold)}
+
+/* Notes */
+#notes-textarea{width:100%;min-height:120px;background:rgba(255,255,255,0.03);border:0.5px solid var(--border);border-radius:10px;color:var(--t1);font-family:var(--font-body);font-size:13px;padding:12px;resize:vertical;outline:none;transition:border-color .2s;margin-bottom:10px}
+#notes-textarea:focus{border-color:var(--border2)}
+.file-upload-area{border:1px dashed var(--border2);border-radius:10px;padding:20px;text-align:center;cursor:pointer;transition:all .2s;margin-bottom:10px}
+.file-upload-area:hover{border-color:var(--gold);background:var(--gold-bg)}
+.file-upload-area p{font-size:12px;color:var(--t2);margin-top:4px}
+.upload-ico{font-size:24px;margin-bottom:4px}
+#file-input{display:none}
+.file-list{display:flex;flex-direction:column;gap:6px}
+.file-item{display:flex;align-items:center;gap:8px;background:var(--card);border:0.5px solid var(--border);border-radius:8px;padding:8px 10px}
+.file-icon{font-size:16px}
+.file-name{font-size:12px;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.file-size{font-size:10px;color:var(--t3);font-family:var(--font-mono)}
+.file-del{background:none;border:none;color:var(--t3);cursor:pointer;font-size:14px;transition:color .1s}
+.file-del:hover{color:var(--red)}
+.note-save-btn{width:100%;background:var(--gold-bg);border:0.5px solid rgba(212,168,83,.3);border-radius:10px;color:var(--gold);font-family:var(--font-body);font-size:13px;padding:10px;cursor:pointer;transition:all .15s}
+.note-save-btn:hover{background:rgba(212,168,83,.2)}
+.note-saved{color:var(--green);font-size:12px;text-align:center;margin-top:6px;opacity:0;transition:opacity .3s}
+
+/* Flashcards */
+.fc-card{background:var(--card);border:0.5px solid var(--border);border-radius:12px;padding:16px;margin-bottom:8px;cursor:pointer;transition:all .2s}
+.fc-card:hover{border-color:var(--border2)}
+.fc-q{font-size:13px;color:var(--t1);margin-bottom:0}
+.fc-a{font-size:12.5px;color:var(--t2);margin-top:10px;padding-top:10px;border-top:0.5px solid var(--border);display:none;line-height:1.6}
+.fc-card.open .fc-a{display:block}
+.fc-hint{font-size:10px;color:var(--t3);text-align:right;margin-top:6px}
+
+/* ── BOTTOM NAV (mobile) ── */
+#bottom-nav{display:none;position:fixed;bottom:0;left:0;right:0;background:rgba(8,8,15,0.95);border-top:0.5px solid var(--border);padding:8px 0;padding-bottom:calc(8px + var(--safe-bot));z-index:100;backdrop-filter:blur(12px)}
+.bn-item{display:flex;flex-direction:column;align-items:center;gap:3px;flex:1;cursor:pointer;padding:4px 0;border:none;background:none;color:var(--t3);font-size:10px;font-family:var(--font-body);transition:color .15s}
+.bn-item.on{color:var(--gold)}
+.bn-ico{font-size:20px;line-height:1}
+#bottom-nav{display:flex}
+@media(min-width:601px){#bottom-nav{display:none}}
+
+/* ── TOOLTIP ── */
+#tooltip{position:fixed;pointer-events:none;opacity:0;background:rgba(8,8,18,0.96);border:0.5px solid var(--border2);border-radius:10px;padding:10px 13px;font-size:11.5px;color:var(--t1);z-index:200;transition:opacity .12s;max-width:210px;line-height:1.55}
+#tooltip strong{font-size:13px;font-weight:500;display:block;margin-bottom:3px}
+#tooltip .tt-area{font-size:10.5px;margin-top:3px}
+#tooltip .tt-meta{font-size:10px;color:var(--t3);font-family:var(--font-mono);margin-top:2px}
+
+/* ── INSTALL BANNER ── */
+#install-banner{position:fixed;bottom:calc(60px + var(--safe-bot));left:12px;right:12px;background:rgba(212,168,83,.1);border:0.5px solid rgba(212,168,83,.3);border-radius:12px;padding:12px 14px;display:flex;align-items:center;gap:10px;z-index:150;display:none}
+#install-banner p{flex:1;font-size:12px;color:var(--gold);line-height:1.5}
+#install-ok{background:var(--gold);color:#000;border:none;border-radius:8px;font-size:12px;padding:7px 12px;cursor:pointer;font-weight:500;white-space:nowrap}
+#install-x{background:none;border:none;color:var(--gold);font-size:18px;cursor:pointer;padding:0 2px}
+@media(min-width:601px){#install-banner{bottom:20px}}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar{width:4px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px}
+/* ── UTILS ── */
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<div id="shell">
+  <!-- HEADER -->
+  <header id="hdr">
+    <div id="logo"><span class="logo-dot"></span>Psico<span>Grado</span>&nbsp;<span style="font-size:11px;color:var(--t3);font-weight:400;font-family:var(--font-mono)">UNAV</span></div>
+    <div id="search-wrap">
+      <svg class="s-ico" width="13" height="13" viewBox="0 0 13 13" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="5.5" cy="5.5" r="4"/><line x1="8.8" y1="8.8" x2="12" y2="12"/></svg>
+      <input type="text" id="search" placeholder="Buscar asignatura…">
+    </div>
+    <nav id="nav-tabs">
+      <button class="nav-tab on" data-view="graph">Grafo</button>
+      <button class="nav-tab" data-view="progress">Progreso</button>
+      <button class="nav-tab" data-view="planner">Planificador</button>
+    </nav>
+  </header>
+
+  <!-- MAIN -->
+  <div id="main">
+
+    <!-- GRAPH VIEW -->
+    <div id="graph-view">
+      <div id="graph-toolbar">
+        <button class="yr-btn on" data-y="all">Todos</button>
+        <button class="yr-btn" data-y="1">1º</button>
+        <button class="yr-btn" data-y="2">2º</button>
+        <button class="yr-btn" data-y="3">3º</button>
+        <button class="yr-btn" data-y="4">4º</button>
+      </div>
+      <div id="area-legend"></div>
+      <svg id="graph-svg"></svg>
+      <div id="graph-hint">Arrastra · Zoom · Toca para detalles</div>
+    </div>
+
+    <!-- PROGRESS VIEW -->
+    <div id="progress-view">
+      <p class="section-title">Estadísticas de progreso</p>
+      <div class="stats-grid" id="stats-grid"></div>
+      <p class="section-title">Por área</p>
+      <div id="area-prog-list"></div>
+      <p class="section-title" style="margin-top:20px">Asignaturas</p>
+      <div id="subj-checklist"></div>
+    </div>
+
+    <!-- PLANNER VIEW -->
+    <div id="planner-view">
+      <p class="section-title">Planificador de estudio</p>
+      <div class="task-input-row">
+        <input type="text" id="task-input" placeholder="Nueva tarea o apunte…">
+        <select id="task-subj-sel"><option value="">Sin asignatura</option></select>
+        <button id="add-task-btn">+ Añadir</button>
+      </div>
+      <div class="task-list" id="task-list"></div>
+      <div id="planner-empty" style="display:none">Añade tu primera tarea arriba ↑</div>
+    </div>
+
+    <!-- SUBJECT PANEL -->
+    <aside id="subject-panel">
+      <div id="sp-header">
+        <div class="sp-drag"></div>
+        <div id="sp-area-badge" class="sp-area-badge"></div>
+        <div id="sp-title">Asignatura</div>
+        <div class="sp-meta" id="sp-meta"></div>
+      </div>
+      <div class="sp-tabs">
+        <button class="sp-tab on" data-tab="info">Descripción</button>
+        <button class="sp-tab" data-tab="biblio">Bibliografía</button>
+        <button class="sp-tab" data-tab="notes">Apuntes</button>
+        <button class="sp-tab" data-tab="cards">Tarjetas</button>
+      </div>
+      <div class="sp-body">
+        <div id="tab-info" class="sp-pane on"></div>
+        <div id="tab-biblio" class="sp-pane"></div>
+        <div id="tab-notes" class="sp-pane"></div>
+        <div id="tab-cards" class="sp-pane"></div>
+      </div>
+      <button id="sp-close">×</button>
+    </aside>
+  </div>
+
+  <!-- BOTTOM NAV -->
+  <nav id="bottom-nav">
+    <button class="bn-item on" data-view="graph"><span class="bn-ico">◉</span>Grafo</button>
+    <button class="bn-item" data-view="progress"><span class="bn-ico">◎</span>Progreso</button>
+    <button class="bn-item" data-view="planner"><span class="bn-ico">⊞</span>Plan</button>
+  </nav>
+</div>
+
+<!-- TOOLTIP -->
+<div id="tooltip"></div>
+<!-- INSTALL BANNER -->
+<div id="install-banner"><p>📲 Instala PsicoGrado: Safari → <b>Compartir → Añadir a pantalla de inicio</b> · Chrome/Edge → icono ⊕ en la barra</p><button id="install-ok">OK</button><button id="install-x">×</button></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
+<script>
+/* ═══════════════════════════════════════════════
+   DATA
+═══════════════════════════════════════════════ */
+const AREAS=[
+  {id:"Bases biológicas y teóricas",sh:"Bases teóricas",col:"#a78bfa"},
+  {id:"Metodología",sh:"Metodología",col:"#34d399"},
+  {id:"Procesos psicológicos",sh:"Procesos básicos",col:"#60a5fa"},
+  {id:"Desarrollo",sh:"Desarrollo",col:"#fbbf24"},
+  {id:"Clínica y salud",sh:"Clínica",col:"#f87171"},
+  {id:"Social y organizacional",sh:"Social y org.",col:"#4ade80"},
+  {id:"Core Curriculum",sh:"Core",col:"#94a3b8"},
+  {id:"Mención clínica",sh:"Mención",col:"#f472b6"},
+  {id:"Practicum y TFG",sh:"Practicum",col:"#fb923c"},
+];
+const colMap={};AREAS.forEach(a=>colMap[a.id]=a.col);
+
+const SUBJECTS=[
+  {id:"Fundamentos biológicos de la conducta",area:"Bases biológicas y teóricas",y:1,e:6,s:"1S",desc:"Bases neuroanatómicas y fisiológicas del comportamiento. Genética conductual, neurotransmisión, sistemas sensoriales y motores. Prerrequisito clave para Neurociencia y Psicofarmacología."},
+  {id:"Psicología: Historia, Teoría y Método",area:"Bases biológicas y teóricas",y:1,e:6,s:"1S",desc:"Recorrido epistemológico por las grandes escuelas psicológicas: estructuralismo, funcionalismo, conductismo, Gestalt, psicoanálisis, cognitivismo y humanismo."},
+  {id:"Familia, sociedad y educación",area:"Bases biológicas y teóricas",y:1,e:6,s:"1S",desc:"Análisis del contexto familiar y social como sistema que modula el desarrollo humano. Funciones educativas de la familia, políticas y relación escuela–familia."},
+  {id:"Sociología",area:"Bases biológicas y teóricas",y:1,e:6,s:"2S",desc:"Estructura social, estratificación, instituciones, cultura y procesos de socialización. Base para la comprensión de la psicología social y comunitaria."},
+  {id:"Psicología Filosófica",area:"Bases biológicas y teóricas",y:2,e:6,s:"2S",desc:"Problema mente-cuerpo, conciencia, libre albedrío y persona. Diálogo entre psicología científica y tradición filosófica, especialmente desde el realismo clásico."},
+  {id:"Introducción a la neurociencia",area:"Bases biológicas y teóricas",y:2,e:6,s:"2S",desc:"Organización del sistema nervioso central y periférico. Plasticidad neural, técnicas de neuroimagen y bases neurales de funciones cognitivas superiores."},
+  {id:"Técnicas de comunicación",area:"Metodología",y:1,e:6,s:"1S",desc:"Competencias de comunicación académica oral y escrita: redacción científica, exposición pública, búsqueda bibliográfica y estilo APA."},
+  {id:"Fundamentos de investigación I",area:"Metodología",y:1,e:6,s:"2S",desc:"Método científico en psicología. Diseños experimentales y cuasi-experimentales. Estadística descriptiva: distribuciones, medidas de tendencia central y variabilidad."},
+  {id:"Fundamentos de investigación II",area:"Metodología",y:2,e:6,s:"1S",desc:"Estadística inferencial: contrastes de hipótesis, ANOVA, correlación y regresión lineal. Uso de SPSS/R. Continúa Fundamentos I."},
+  {id:"Técnicas de recogida de datos",area:"Metodología",y:3,e:6,s:"1S",desc:"Encuesta, entrevista estructurada, observación sistemática e instrumentos de autoinforme. Diseño de cuestionarios y análisis de fiabilidad inter-jueces."},
+  {id:"Inglés Científico",area:"Metodología",y:3,e:6,s:"1S",desc:"Lectura crítica de artículos de investigación en inglés. Redacción de abstracts, secciones IMRyD y comunicación en congresos internacionales."},
+  {id:"Psicometría",area:"Metodología",y:3,e:6,s:"2S",desc:"Teoría Clásica de los Tests y Teoría de Respuesta al Ítem. Análisis de fiabilidad, validez y normas. Construcción y adaptación de tests psicológicos."},
+  {id:"Psicología de la atención y percepción",area:"Procesos psicológicos",y:1,e:6,s:"1S",desc:"Modelos de atención selectiva, dividida y sostenida. Psicofísica de la percepción visual, auditiva y multisensorial. Teorías de integración de características."},
+  {id:"Psicología de la memoria y pensamiento",area:"Procesos psicológicos",y:1,e:6,s:"2S",desc:"Modelos multialmacén y de trabajo. Memoria episódica, semántica y procedural. Razonamiento deductivo e inductivo, resolución de problemas y creatividad."},
+  {id:"Psicología de la motivación y emoción",area:"Procesos psicológicos",y:2,e:6,s:"1S",desc:"Teorías homeostáticas, cognitivas y de autodeterminación. Emociones básicas, regulación emocional y su papel en la salud mental y el aprendizaje."},
+  {id:"Psicología de la personalidad",area:"Procesos psicológicos",y:2,e:6,s:"1S",desc:"Modelos factoriales (Big Five), psicodinámicos, humanistas y cognitivo-sociales. Evaluación de la personalidad e implicaciones clínicas."},
+  {id:"Psicología de las diferencias individuales",area:"Procesos psicológicos",y:2,e:6,s:"2S",desc:"Inteligencia y aptitudes cognitivas: modelos psicométricos y de procesamiento. Creatividad, estilos cognitivos y variabilidad interindividual."},
+  {id:"Psicología del aprendizaje",area:"Procesos psicológicos",y:2,e:6,s:"2S",desc:"Condicionamiento clásico y operante, reforzamiento y extinción. Aprendizaje cognitivo y social (Bandura). Bases para la modificación de conducta."},
+  {id:"Psicología del lenguaje",area:"Procesos psicológicos",y:2,e:6,s:"2S",desc:"Comprensión y producción del lenguaje oral y escrito. Adquisición del lenguaje. Psicolingüística y bases neurales del habla. Vinculado a Trastornos del lenguaje."},
+  {id:"Psicología del Desarrollo I",area:"Desarrollo",y:1,e:6,s:"2S",desc:"Desarrollo prenatal, neonatal e infantil. Hitos motrices, cognitivos (Piaget), socioemocionales (Erikson) y del lenguaje desde el nacimiento hasta la pubertad."},
+  {id:"Psicología del Desarrollo II",area:"Desarrollo",y:2,e:6,s:"1S",desc:"Adolescencia (Identidad, Kohlberg), adultez emergente, madurez y envejecimiento. Cambios cognitivos, emocionales y relacionales a lo largo del ciclo vital."},
+  {id:"Sexualidad Humana",area:"Desarrollo",y:2,e:6,s:"1S",desc:"Desarrollo psicosexual, identidad de género y orientación sexual. Disfunciones sexuales, educación sexual y modelos de respuesta sexual humana."},
+  {id:"Psicología de la Educación",area:"Desarrollo",y:3,e:6,s:"2S",desc:"Aprendizaje escolar, motivación académica, estrategias de enseñanza y evaluación formativa. Orientación vocacional y necesidades educativas especiales."},
+  {id:"Psicopatología general",area:"Clínica y salud",y:2,e:6,s:"1S",desc:"Modelos explicativos (biopsicosocial, diátesis-estrés). Sistemas clasificatorios DSM-5-TR y CIE-11. Principales síndromes y criterios diagnósticos."},
+  {id:"Evaluación y diagnóstico",area:"Clínica y salud",y:3,e:6,s:"1S",desc:"Proceso evaluador en psicología clínica. Entrevista diagnóstica, baterías neuropsicológicas, tests de personalidad. Formulación de casos y diagnóstico diferencial."},
+  {id:"Psicopatología infanto-juvenil",area:"Clínica y salud",y:3,e:6,s:"1S",desc:"TDAH, TEA, trastornos del aprendizaje, ansiedad infantil y conducta disruptiva. Evaluación y diagnóstico diferencial en población menor de 18 años."},
+  {id:"Psicoterapia",area:"Clínica y salud",y:3,e:6,s:"2S",desc:"Fundamentos y eficacia de los principales enfoques: TCC, psicoanálisis, terapia humanista y sistémica. Relación terapéutica, alianza y factores comunes."},
+  {id:"Psicopatología adultos y ancianos",area:"Clínica y salud",y:3,e:6,s:"2S",desc:"Trastornos del estado de ánimo, ansiedad, psicosis y esquizofrenia. Demencias y deterioro cognitivo en la vejez. Criterios DSM-5-TR y CIE-11."},
+  {id:"Psicología social",area:"Social y organizacional",y:3,e:6,s:"1S",desc:"Cognición social, actitudes y cambio actitudinal, influencia social y conformidad. Agresión, prosocialidad, prejuicio y relaciones intergrupales."},
+  {id:"Psicología de grupos",area:"Social y organizacional",y:3,e:6,s:"2S",desc:"Formación, estructura y dinámica de grupos. Liderazgo, comunicación grupal, toma de decisiones, conflicto y cohesión. Aplicaciones en intervención grupal."},
+  {id:"Comunicación interpersonal",area:"Social y organizacional",y:4,e:6,s:"1S",desc:"Escucha activa, asertividad, comunicación no verbal y paralenguaje. Habilidades de comunicación en contextos clínicos, educativos y organizacionales."},
+  {id:"Entrevista y observación",area:"Social y organizacional",y:4,e:6,s:"1S",desc:"Tipos de entrevista clínica (estructurada, semiestructurada, motivacional). Sistemas de registro observacional y análisis funcional de la conducta."},
+  {id:"Psicología de las organizaciones",area:"Social y organizacional",y:4,e:6,s:"1S",desc:"Comportamiento organizacional, cultura y clima. Selección, motivación laboral, liderazgo transformacional y bienestar en el trabajo."},
+  {id:"Antropología",area:"Core Curriculum",y:1,e:6,s:"Anual",desc:"Visión humanista e integral del ser humano. Dimensiones corporal, psíquica, social y espiritual. Core Curriculum UNAV. Complementa Psicología Filosófica."},
+  {id:"Ética",area:"Core Curriculum",y:2,e:6,s:"Anual",desc:"Fundamentos de ética filosófica y bioética. Principios de autonomía, beneficencia, no maleficencia y justicia. Base de la asignatura Ética Profesional."},
+  {id:"Encuentros Profesionales",area:"Core Curriculum",y:2,e:2,s:"1S",desc:"Orientación profesional mediante contacto con psicólogos en activo. Perfiles profesionales, salidas laborales y mercado de trabajo del psicólogo en España."},
+  {id:"Claves de la cultura actual",area:"Core Curriculum",y:4,e:6,s:"2S",desc:"Análisis crítico de los grandes retos culturales del siglo XXI desde una perspectiva humanista. Pensamiento crítico, pluralismo y diálogo interdisciplinar."},
+  {id:"Educación para la salud",area:"Mención clínica",y:3,e:3,s:"1S",desc:"Promoción de la salud y prevención primaria. Programas de intervención comunitaria y psicoeducación. Salud mental positiva y modelos de bienestar."},
+  {id:"Ética profesional",area:"Mención clínica",y:3,e:3,s:"1S",desc:"Código Deontológico del Psicólogo (COP). Secreto profesional, consentimiento informado, límites y derivación. Dilemas éticos en la práctica clínica."},
+  {id:"Psicofarmacología",area:"Mención clínica",y:4,e:3,s:"1S",desc:"Mecanismos de acción de ansiolíticos, antidepresivos, antipsicóticos y estabilizadores del ánimo. Interacciones y efectos adversos relevantes para el psicólogo."},
+  {id:"Psicogerontología",area:"Mención clínica",y:4,e:3,s:"1S",desc:"Envejecimiento normal vs. patológico. Evaluación neuropsicológica en el anciano. Programas de estimulación cognitiva, cuidadores y duelo en la vejez."},
+  {id:"Psicología del dolor",area:"Mención clínica",y:4,e:3,s:"1S",desc:"Modelos biopsicosociales del dolor crónico. Evaluación psicológica del dolor y técnicas de intervención: mindfulness, TCC y ACT en pacientes con dolor."},
+  {id:"Técnicas intervención adultos",area:"Mención clínica",y:4,e:3,s:"1S",desc:"Protocolos de intervención TCC para ansiedad, depresión, TOC y TEPT en adultos y personas mayores. Aplicación clínica de técnicas basadas en evidencia."},
+  {id:"Técnicas intervención infanto-juvenil",area:"Mención clínica",y:4,e:3,s:"1S",desc:"Análisis conductual aplicado (ABA), TCC adaptada a infancia y adolescencia. Intervención en TDAH, TEA, ansiedad escolar y trastornos de conducta."},
+  {id:"Trastornos del lenguaje",area:"Mención clínica",y:4,e:3,s:"1S",desc:"Dislexia, disfemia, afasias y trastornos del espectro del lenguaje. Evaluación logopédica y coordinación interdisciplinar con neuropsicólogos y pedagogos."},
+  {id:"Practicum I",area:"Practicum y TFG",y:3,e:6,s:"2S",desc:"Prácticas externas de 3º en centros educativos, clínicos o comunitarios. Observación participante, diario de campo e integración teoría-práctica."},
+  {id:"Practicum II",area:"Practicum y TFG",y:4,e:9,s:"2S",desc:"Prácticas especializadas de 4º. Aplicación autónoma de técnicas de evaluación e intervención bajo supervisión. Prerrequisito para el TFG."},
+  {id:"Trabajo Fin de Grado",area:"Practicum y TFG",y:4,e:6,s:"2S",desc:"Trabajo de investigación original o estudio de caso clínico vinculado al Practicum II. Defensa pública ante tribunal. 6 ECTS."},
+];
+
+const BIBLIOGRAPHY={
+  "Fundamentos biológicos de la conducta":[
+    {a:"Bear, M. F., Connors, B. W. y Paradiso, M. A.",y:2016,t:"Neurociencia: la exploración del cerebro (4ª ed.)",p:"Wolters Kluwer",type:"libro"},
+    {a:"Carlson, N. R.",y:2014,t:"Fisiología de la conducta (11ª ed.)",p:"Pearson",type:"libro"},
+    {a:"Kolb, B. y Whishaw, I. Q.",y:2017,t:"Neuropsicología humana (6ª ed.)",p:"Editorial Médica Panamericana",type:"libro"},
+    {a:"Purves, D. et al.",y:2018,t:"Neurociencias (5ª ed.)",p:"Editorial Médica Panamericana",type:"manual"},
+  ],
+  "Psicología: Historia, Teoría y Método":[
+    {a:"Carpintero, H.",y:2003,t:"Historia de las ideas psicológicas (2ª ed.)",p:"Pirámide",type:"libro"},
+    {a:"Leahey, T. H.",y:2013,t:"Historia de la Psicología (6ª ed.)",p:"Pearson",type:"libro"},
+    {a:"Tortosa, F. y Civera, C.",y:2006,t:"Historia de la Psicología",p:"McGraw-Hill",type:"libro"},
+  ],
+  "Familia, sociedad y educación":[
+    {a:"Pérez-Díaz, V.",y:2009,t:"Educación y familia en España",p:"Fundación de Ayuda contra la Drogadicción",type:"libro"},
+    {a:"Rodrigo, M. J. y Palacios, J. (Coords.)",y:2014,t:"Familia y desarrollo humano",p:"Alianza Editorial",type:"libro"},
+  ],
+  "Sociología":[
+    {a:"Giddens, A. y Sutton, P. W.",y:2018,t:"Sociología (8ª ed.)",p:"Alianza Editorial",type:"libro"},
+    {a:"Berger, P. L. y Luckmann, T.",y:2015,t:"La construcción social de la realidad",p:"Amorrortu",type:"libro"},
+  ],
+  "Psicología Filosófica":[
+    {a:"Alvira, R., Crespo, M. y Ghirlanda, S.",y:2010,t:"Filosofía del hombre",p:"EUNSA",type:"libro"},
+    {a:"Sanguineti, J. J.",y:2007,t:"Filosofía de la mente",p:"Palabra",type:"libro"},
+    {a:"Searle, J. R.",y:2000,t:"El misterio de la conciencia",p:"Paidós",type:"libro"},
+  ],
+  "Introducción a la neurociencia":[
+    {a:"Kandel, E. R. et al.",y:2021,t:"Principles of Neural Science (6th ed.)",p:"McGraw-Hill",type:"manual"},
+    {a:"Bear, M. F., Connors, B. W. y Paradiso, M. A.",y:2016,t:"Neurociencia: la exploración del cerebro (4ª ed.)",p:"Wolters Kluwer",type:"libro"},
+    {a:"Damasio, A.",y:2010,t:"El error de Descartes",p:"Crítica",type:"libro"},
+  ],
+  "Fundamentos de investigación I":[
+    {a:"Ato, M. y Vallejo, G.",y:2015,t:"Diseños de investigación en psicología",p:"Pirámide",type:"manual"},
+    {a:"Pardo, A. y San Martín, R.",y:2015,t:"Análisis de datos en psicología II (3ª ed.)",p:"Pirámide",type:"libro"},
+    {a:"Field, A.",y:2018,t:"Discovering Statistics Using IBM SPSS Statistics (5th ed.)",p:"Sage",type:"libro"},
+  ],
+  "Fundamentos de investigación II":[
+    {a:"Field, A.",y:2018,t:"Discovering Statistics Using IBM SPSS Statistics (5th ed.)",p:"Sage",type:"libro"},
+    {a:"Pardo, A. y San Martín, R.",y:2015,t:"Análisis de datos en psicología II (3ª ed.)",p:"Pirámide",type:"libro"},
+    {a:"Cohen, J.",y:1988,t:"Statistical Power Analysis for the Behavioral Sciences (2nd ed.)",p:"Erlbaum",type:"libro"},
+  ],
+  "Técnicas de recogida de datos":[
+    {a:"Cea D'Ancona, M. A.",y:2012,t:"Fundamentos y aplicaciones en metodología cuantitativa",p:"Síntesis",type:"libro"},
+    {a:"Fernández-Ballesteros, R. (Dir.)",y:2011,t:"Evaluación Psicológica. Conceptos, métodos y estudio de casos",p:"Pirámide",type:"manual"},
+  ],
+  "Psicometría":[
+    {a:"Muñiz, J.",y:2018,t:"Introducción a la Psicometría (2ª ed.)",p:"Pirámide",type:"libro"},
+    {a:"Barbero, M. I.",y:2010,t:"Psicometría",p:"Sanz y Torres",type:"libro"},
+    {a:"Carretero-Dios, H. y Pérez, C.",y:2005,t:"Normas para el desarrollo y revisión de estudios instrumentales",p:"International Journal of Clinical and Health Psychology",type:"articulo"},
+  ],
+  "Psicología de la atención y percepción":[
+    {a:"Ballesteros, S.",y:2014,t:"Psicología de la Atención",p:"Universitas",type:"libro"},
+    {a:"Goldstein, E. B.",y:2015,t:"Sensation and Perception (9th ed.)",p:"Wadsworth",type:"libro"},
+    {a:"Styles, E.",y:2006,t:"The Psychology of Attention (2nd ed.)",p:"Psychology Press",type:"libro"},
+  ],
+  "Psicología de la memoria y pensamiento":[
+    {a:"Baddeley, A., Eysenck, M. W. y Anderson, M. C.",y:2020,t:"Memory (3rd ed.)",p:"Routledge",type:"libro"},
+    {a:"Eysenck, M. W. y Keane, M. T.",y:2015,t:"Cognitive Psychology: A Student's Handbook (7th ed.)",p:"Psychology Press",type:"libro"},
+    {a:"Sternberg, R. J. y Sternberg, K.",y:2016,t:"Psicología Cognitiva (6ª ed.)",p:"Thomson/Cengage",type:"libro"},
+  ],
+  "Psicología de la motivación y emoción":[
+    {a:"Reeve, J.",y:2009,t:"Motivación y emoción (5ª ed.)",p:"McGraw-Hill",type:"libro"},
+    {a:"Palmero, F. et al.",y:2002,t:"Psicología de la motivación y la emoción",p:"McGraw-Hill",type:"libro"},
+    {a:"Damasio, A.",y:2018,t:"El extraño orden de las cosas",p:"Destino",type:"libro"},
+  ],
+  "Psicología de la personalidad":[
+    {a:"Pervin, L. A., Cervone, D. y John, O. P.",y:2008,t:"Personalidad: teoría e investigación (2ª ed.)",p:"El Manual Moderno",type:"libro"},
+    {a:"Mischel, W., Shoda, Y. y Ayduk, O.",y:2008,t:"Introduction to Personality (8th ed.)",p:"Wiley",type:"libro"},
+    {a:"Costa, P. T. y McCrae, R. R.",y:2008,t:"The Revised NEO Personality Inventory (NEO-PI-R)",p:"Psychological Assessment Resources",type:"manual"},
+  ],
+  "Psicología de las diferencias individuales":[
+    {a:"Sánchez-Elvira, M. A.",y:2005,t:"Introducción al estudio de las diferencias individuales (2ª ed.)",p:"Sanz y Torres",type:"libro"},
+    {a:"Colom, R. y García-López, O.",y:2002,t:"Psicología de las diferencias individuales",p:"Pirámide",type:"libro"},
+    {a:"Sternberg, R. J.",y:2011,t:"Intelligence",p:"Cambridge University Press",type:"libro"},
+  ],
+  "Psicología del aprendizaje":[
+    {a:"Domján, M.",y:2015,t:"Principios de aprendizaje y conducta (7ª ed.)",p:"Thomson",type:"libro"},
+    {a:"Schunk, D. H.",y:2012,t:"Teorías del aprendizaje (6ª ed.)",p:"Pearson",type:"libro"},
+    {a:"Bandura, A.",y:1987,t:"Pensamiento y acción: fundamentos sociales",p:"Martínez Roca",type:"libro"},
+  ],
+  "Psicología del lenguaje":[
+    {a:"Cuetos Vega, F.",y:2012,t:"Psicología del lenguaje (2ª ed.)",p:"Editorial Médica Panamericana",type:"libro"},
+    {a:"Harley, T. A.",y:2014,t:"The Psychology of Language: From Data to Theory (4th ed.)",p:"Psychology Press",type:"libro"},
+    {a:"Pinker, S.",y:2012,t:"El instinto del lenguaje",p:"Alianza Editorial",type:"libro"},
+  ],
+  "Psicología del Desarrollo I":[
+    {a:"Papalia, D. E., Olds, S. W. y Feldman, R. D.",y:2009,t:"Psicología del desarrollo (11ª ed.)",p:"McGraw-Hill",type:"libro"},
+    {a:"Shaffer, D. R. y Kipp, K.",y:2014,t:"Developmental Psychology (9th ed.)",p:"Wadsworth",type:"libro"},
+    {a:"Piaget, J. y Inhelder, B.",y:2015,t:"Psicología del niño",p:"Morata",type:"libro"},
+  ],
+  "Psicología del Desarrollo II":[
+    {a:"Papalia, D. E. y Martorell, G.",y:2017,t:"Desarrollo Humano (13ª ed.)",p:"McGraw-Hill",type:"libro"},
+    {a:"Schaie, K. W. y Willis, S. L.",y:2011,t:"Psicología de la edad adulta y la vejez (7ª ed.)",p:"Pearson",type:"libro"},
+  ],
+  "Sexualidad Humana":[
+    {a:"Masters, W. H., Johnson, V. E. y Kolodny, R. C.",y:1995,t:"La sexualidad humana (3 vols., 3ª ed.)",p:"Grijalbo",type:"libro"},
+    {a:"López, F. y Fuertes, A.",y:1999,t:"Para comprender la sexualidad",p:"Verbo Divino",type:"libro"},
+    {a:"Bancroft, J.",y:2009,t:"Human Sexuality and Its Problems (3rd ed.)",p:"Churchill Livingstone",type:"libro"},
+  ],
+  "Psicología de la Educación":[
+    {a:"Woolfolk, A.",y:2014,t:"Psicología educativa (12ª ed.)",p:"Pearson",type:"libro"},
+    {a:"Coll, C. et al.",y:2008,t:"Desarrollo psicológico y educación II",p:"Alianza Editorial",type:"libro"},
+    {a:"Ausubel, D. P.",y:2002,t:"Adquisición y retención del conocimiento",p:"Paidós",type:"libro"},
+  ],
+  "Psicopatología general":[
+    {a:"American Psychiatric Association",y:2022,t:"DSM-5-TR: Manual Diagnóstico y Estadístico de los Trastornos Mentales (5ª ed., texto revisado)",p:"Editorial Médica Panamericana",type:"manual"},
+    {a:"Belloch, A., Sandín, B. y Ramos, F.",y:2020,t:"Manual de Psicopatología (3ª ed., 2 vols.)",p:"McGraw-Hill",type:"manual"},
+    {a:"OMS",y:2022,t:"Clasificación Internacional de Enfermedades, 11ª revisión (CIE-11)",p:"Organización Mundial de la Salud",type:"manual"},
+    {a:"Vallejo Ruiloba, J.",y:2015,t:"Introducción a la Psicopatología y la Psiquiatría (8ª ed.)",p:"Elsevier",type:"libro"},
+  ],
+  "Evaluación y diagnóstico":[
+    {a:"Fernández-Ballesteros, R. (Dir.)",y:2011,t:"Evaluación Psicológica. Conceptos, métodos y estudio de casos (2ª ed.)",p:"Pirámide",type:"manual"},
+    {a:"Anastasi, A. y Urbina, S.",y:1998,t:"Tests Psicológicos (7ª ed.)",p:"Prentice Hall",type:"libro"},
+    {a:"Muñoz, M. et al.",y:2011,t:"Manual de evaluación psicológica clínica y de la salud",p:"Síntesis",type:"libro"},
+    {a:"Wechsler, D.",y:2012,t:"WAIS-IV: Escala de Inteligencia de Wechsler para Adultos – IV",p:"Pearson Clinical",type:"manual"},
+  ],
+  "Psicopatología infanto-juvenil":[
+    {a:"Ezpeleta, L. y Toro, J. (Coords.)",y:2014,t:"Psicopatología del desarrollo",p:"Pirámide",type:"manual"},
+    {a:"Mash, E. J. y Wolfe, D. A.",y:2019,t:"Abnormal Child Psychology (7th ed.)",p:"Wadsworth",type:"libro"},
+    {a:"American Psychiatric Association",y:2022,t:"DSM-5-TR",p:"Editorial Médica Panamericana",type:"manual"},
+  ],
+  "Psicoterapia":[
+    {a:"Prochaska, J. O. y Norcross, J. C.",y:2013,t:"Sistemas de Psicoterapia (7ª ed.)",p:"Thomson",type:"libro"},
+    {a:"Feixas, G. y Miró, M. T.",y:1993,t:"Aproximaciones a la psicoterapia",p:"Paidós",type:"libro"},
+    {a:"Clark, D. M. y Fairburn, C. G.",y:2004,t:"Science and Practice of Cognitive Behaviour Therapy",p:"Oxford University Press",type:"libro"},
+    {a:"Lambert, M. J. (Ed.)",y:2013,t:"Bergin and Garfield's Handbook of Psychotherapy and Behavior Change (6th ed.)",p:"Wiley",type:"manual"},
+  ],
+  "Psicopatología adultos y ancianos":[
+    {a:"Belloch, A., Sandín, B. y Ramos, F.",y:2020,t:"Manual de Psicopatología (3ª ed., 2 vols.)",p:"McGraw-Hill",type:"manual"},
+    {a:"American Psychiatric Association",y:2022,t:"DSM-5-TR",p:"Editorial Médica Panamericana",type:"manual"},
+    {a:"Barlow, D. H.",y:2014,t:"Clinical Handbook of Psychological Disorders (5th ed.)",p:"Guilford",type:"manual"},
+  ],
+  "Psicología social":[
+    {a:"Myers, D. G.",y:2014,t:"Psicología Social (11ª ed.)",p:"McGraw-Hill",type:"libro"},
+    {a:"Hogg, M. A. y Vaughan, G. M.",y:2010,t:"Psicología Social (5ª ed.)",p:"Editorial Médica Panamericana",type:"libro"},
+    {a:"Cialdini, R. B.",y:2014,t:"Influencia: la psicología de la persuasión (ed. revisada)",p:"Harper Collins",type:"libro"},
+  ],
+  "Psicología de grupos":[
+    {a:"Morales, J. F. et al. (Coords.)",y:2007,t:"Psicología Social (3ª ed.)",p:"McGraw-Hill",type:"libro"},
+    {a:"Johnson, D. W. y Johnson, F. P.",y:2014,t:"Joining Together (11th ed.)",p:"Pearson",type:"libro"},
+  ],
+  "Comunicación interpersonal":[
+    {a:"Hargie, O. (Ed.)",y:2017,t:"The Handbook of Communication Skills (4th ed.)",p:"Routledge",type:"libro"},
+    {a:"Cormier, S. y Hackney, H.",y:2013,t:"Counseling Strategies and Interventions (8th ed.)",p:"Pearson",type:"libro"},
+  ],
+  "Entrevista y observación":[
+    {a:"Perpiñá, C. (Coord.)",y:2012,t:"Manual de la entrevista psicológica",p:"Pirámide",type:"manual"},
+    {a:"Anguera, M. T.",y:2003,t:"Observación en Etología",p:"Edicions de la Universitat de Barcelona",type:"libro"},
+  ],
+  "Psicología de las organizaciones":[
+    {a:"Robbins, S. P. y Judge, T. A.",y:2017,t:"Comportamiento organizacional (17ª ed.)",p:"Pearson",type:"libro"},
+    {a:"Muchinsky, P. M.",y:2007,t:"Psicología aplicada al trabajo (8ª ed.)",p:"Thomson",type:"libro"},
+  ],
+  "Ética":[
+    {a:"Beauchamp, T. L. y Childress, J. F.",y:2019,t:"Principles of Biomedical Ethics (8th ed.)",p:"Oxford University Press",type:"libro"},
+    {a:"Arregui, J. V. y Choza, J.",y:2009,t:"Filosofía del hombre (6ª ed.)",p:"Rialp",type:"libro"},
+  ],
+  "Ética profesional":[
+    {a:"Consejo General de la Psicología de España",y:2010,t:"Código Deontológico del Psicólogo",p:"COP",type:"manual"},
+    {a:"Behnke, S. y Kinscherff, R.",y:2006,t:"Ethical Issues in Forensic Mental Health Assessment",p:"American Psychological Association",type:"libro"},
+  ],
+  "Psicofarmacología":[
+    {a:"Stahl, S. M.",y:2021,t:"Psicofarmacología esencial de Stahl (5ª ed.)",p:"Akal",type:"manual"},
+    {a:"Meyer, J. S. y Quenzer, L. F.",y:2018,t:"Psychopharmacology: Drugs, the Brain, and Behavior (3rd ed.)",p:"Sinauer",type:"libro"},
+  ],
+  "Psicogerontología":[
+    {a:"Fernández-Ballesteros, R.",y:2009,t:"Psicogerontología: perspectivas europeas para un mundo que envejece",p:"Pirámide",type:"libro"},
+    {a:"Schaie, K. W. y Willis, S. L.",y:2011,t:"Psicología de la edad adulta y la vejez (7ª ed.)",p:"Pearson",type:"libro"},
+  ],
+  "Psicología del dolor":[
+    {a:"Miró, J.",y:2003,t:"Dolor crónico: procedimientos de evaluación e intervención psicológica",p:"Desclée de Brouwer",type:"libro"},
+    {a:"Turk, D. C. y Gatchel, R. J. (Eds.)",y:2018,t:"Psychological Approaches to Pain Management (3rd ed.)",p:"Guilford",type:"manual"},
+  ],
+  "Técnicas intervención adultos":[
+    {a:"Barlow, D. H.",y:2014,t:"Clinical Handbook of Psychological Disorders (5th ed.)",p:"Guilford",type:"manual"},
+    {a:"Vallejo, M. A.",y:2012,t:"Manual de terapia de conducta (3ª ed., 2 vols.)",p:"Dykinson",type:"manual"},
+  ],
+  "Técnicas intervención infanto-juvenil":[
+    {a:"Méndez, F. X., Espada, J. P. y Orgilés, M. (Coords.)",y:2006,t:"Intervención psicológica y educativa con niños y adolescentes",p:"Pirámide",type:"manual"},
+    {a:"Cooper, J. O., Heron, T. E. y Heward, W. L.",y:2020,t:"Applied Behavior Analysis (3rd ed.)",p:"Pearson",type:"libro"},
+  ],
+  "Trastornos del lenguaje":[
+    {a:"Cuetos Vega, F.",y:2011,t:"Neuropsicología del lenguaje",p:"Editorial Médica Panamericana",type:"libro"},
+    {a:"Perello, J.",y:2000,t:"Trastornos del habla (5ª ed.)",p:"Masson",type:"libro"},
+  ],
+};
+
+const FLASHCARDS={
+  "Psicopatología general":[
+    {q:"¿Cuál es el modelo explicativo principal del DSM-5-TR?",a:"El modelo biopsicosocial (diátesis-estrés), que integra factores biológicos, psicológicos y sociales en la génesis y mantenimiento de los trastornos."},
+    {q:"Diferencia entre síndrome y trastorno mental",a:"Un síndrome es un conjunto de síntomas que aparecen juntos; un trastorno implica además criterios de duración, malestar significativo e interferencia en el funcionamiento."},
+    {q:"¿Qué diferencia CIE-11 de DSM-5-TR?",a:"La CIE-11 (OMS) tiene enfoque global y es base del sistema sanitario mundial; el DSM-5-TR (APA) es más empleado en investigación. Ambos son categoriales aunque incorporan dimensiones."},
+    {q:"Criterios generales para un trastorno mental (DSM-5-TR)",a:"(A) Síntomas clínicamente significativos + (B) deterioro funcional + (C) no atribuible a sustancias/enfermedad médica + (D) no explicado por otro trastorno."},
+  ],
+  "Psicología de la memoria y pensamiento":[
+    {q:"Explica el modelo de memoria de trabajo de Baddeley",a:"Compuesto por un ejecutivo central que coordina dos sistemas subsidiarios: el bucle fonológico (info verbal) y la agenda visoespacial (info visual). Más tarde se añadió el buffer episódico."},
+    {q:"¿Qué es la memoria episódica vs. semántica?",a:"Episódica: recuerdos de experiencias personales con contexto espaciotemporal (autobiográfica). Semántica: conocimiento general del mundo sin referencia personal."},
+    {q:"Efecto de posición serial",a:"Las palabras del inicio (efecto de primacía: MLP) y del final de una lista (efecto de recencia: MCP) se recuerdan mejor que las del medio."},
+  ],
+  "Psicología de la personalidad":[
+    {q:"Cinco grandes factores del modelo Big Five",a:"Neuroticismo, Extraversión, Apertura a la experiencia, Amabilidad y Responsabilidad (acrónimo: OCEAN o NEOA-R)."},
+    {q:"Crítica principal al modelo de Rasgos",a:"Falta de consistencia transituacional (Mischel, 1968): la conducta varía según el contexto; los rasgos predicen mejor el comportamiento agregado que el situacional."},
+  ],
+  "Psicología del aprendizaje":[
+    {q:"Diferencia entre condicionamiento clásico y operante",a:"Clásico (Pavlov): asociación E-E; la respuesta es reflexiva. Operante (Skinner): asociación respuesta-consecuencia; la conducta es voluntaria y se modifica por refuerzo/castigo."},
+    {q:"Ley del efecto de Thorndike",a:"Las conductas seguidas de consecuencias satisfactorias tienden a repetirse; las seguidas de consecuencias displacenteras tienden a extinguirse."},
+  ],
+  "Psicología social":[
+    {q:"¿Qué es la disonancia cognitiva (Festinger)?",a:"Estado de malestar producido por tener dos cogniciones inconsistentes. La persona busca reducirla cambiando actitudes, conductas o añadiendo nuevas cogniciones."},
+    {q:"Experimento de Milgram y obediencia",a:"El 65% de participantes aplicó descargas máximas (450 V) cuando un experimentador les ordenaba hacerlo. Demuestra el poder de la autoridad sobre la conducta moral."},
+  ],
+  "Evaluación y diagnóstico":[
+    {q:"Fases del proceso evaluador en psicología clínica",a:"1) Recogida de información (entrevista, tests) → 2) Formulación de hipótesis → 3) Contraste (diseño de evaluación) → 4) Diagnóstico/formulación del caso → 5) Tratamiento → 6) Seguimiento."},
+    {q:"Diferencia entre fiabilidad y validez en un test",a:"Fiabilidad: consistencia de las puntuaciones (mismas condiciones → mismo resultado). Validez: grado en que el test mide lo que dice medir."},
+  ],
+};
+
+const XLINKS=[
+  {s:"Fundamentos biológicos de la conducta",t:"Introducción a la neurociencia",w:3},
+  {s:"Introducción a la neurociencia",t:"Psicofarmacología",w:3},
+  {s:"Introducción a la neurociencia",t:"Psicogerontología",w:2},
+  {s:"Psicología: Historia, Teoría y Método",t:"Psicología Filosófica",w:3},
+  {s:"Fundamentos de investigación I",t:"Fundamentos de investigación II",w:3},
+  {s:"Fundamentos de investigación II",t:"Técnicas de recogida de datos",w:3},
+  {s:"Técnicas de recogida de datos",t:"Psicometría",w:3},
+  {s:"Psicometría",t:"Evaluación y diagnóstico",w:2},
+  {s:"Psicología de la atención y percepción",t:"Psicología de la memoria y pensamiento",w:3},
+  {s:"Psicología de la memoria y pensamiento",t:"Psicología del lenguaje",w:2},
+  {s:"Psicología del lenguaje",t:"Trastornos del lenguaje",w:3},
+  {s:"Psicología de la personalidad",t:"Psicología de las diferencias individuales",w:3},
+  {s:"Psicología de la personalidad",t:"Psicopatología general",w:2},
+  {s:"Psicología de la motivación y emoción",t:"Psicoterapia",w:2},
+  {s:"Psicología del aprendizaje",t:"Psicología de la Educación",w:3},
+  {s:"Psicología del aprendizaje",t:"Técnicas intervención infanto-juvenil",w:2},
+  {s:"Psicología del Desarrollo I",t:"Psicología del Desarrollo II",w:3},
+  {s:"Psicología del Desarrollo I",t:"Psicopatología infanto-juvenil",w:3},
+  {s:"Psicología del Desarrollo II",t:"Psicogerontología",w:2},
+  {s:"Psicología del Desarrollo II",t:"Psicopatología adultos y ancianos",w:2},
+  {s:"Psicopatología general",t:"Psicopatología infanto-juvenil",w:3},
+  {s:"Psicopatología general",t:"Psicopatología adultos y ancianos",w:3},
+  {s:"Psicopatología infanto-juvenil",t:"Técnicas intervención infanto-juvenil",w:3},
+  {s:"Psicopatología adultos y ancianos",t:"Técnicas intervención adultos",w:3},
+  {s:"Evaluación y diagnóstico",t:"Psicoterapia",w:3},
+  {s:"Evaluación y diagnóstico",t:"Entrevista y observación",w:2},
+  {s:"Psicología social",t:"Psicología de grupos",w:3},
+  {s:"Psicología de grupos",t:"Psicología de las organizaciones",w:2},
+  {s:"Psicología social",t:"Comunicación interpersonal",w:2},
+  {s:"Ética",t:"Ética profesional",w:3},
+  {s:"Antropología",t:"Psicología Filosófica",w:2},
+  {s:"Familia, sociedad y educación",t:"Psicología del Desarrollo I",w:2},
+  {s:"Sociología",t:"Psicología social",w:2},
+  {s:"Practicum I",t:"Practicum II",w:3},
+  {s:"Practicum II",t:"Trabajo Fin de Grado",w:3},
+  {s:"Psicología del dolor",t:"Psicoterapia",w:2},
+  {s:"Educación para la salud",t:"Psicología de la Educación",w:1},
+  {s:"Fundamentos de investigación II",t:"Psicometría",w:2},
+  {s:"Psicología de la atención y percepción",t:"Introducción a la neurociencia",w:2},
+];
+
+/* ═══════════════════════════════════════════════
+   STORAGE
+═══════════════════════════════════════════════ */
+const Store={
+  get:(k,def=null)=>{try{const v=localStorage.getItem('pg_'+k);return v!=null?JSON.parse(v):def}catch{return def}},
+  set:(k,v)=>{try{localStorage.setItem('pg_'+k,JSON.stringify(v))}catch{}},
+};
+let progress=Store.get('progress',{});
+let notes=Store.get('notes',{});
+let files=Store.get('files',{});
+let tasks=Store.get('tasks',[]);
+
+/* ═══════════════════════════════════════════════
+   STATE
+═══════════════════════════════════════════════ */
+let currentView='graph';
+let activeYear='all';
+let selectedSubj=null;
+let activeSpTab='info';
+let activeLegend=null;
+
+/* ═══════════════════════════════════════════════
+   GRAPH
+═══════════════════════════════════════════════ */
+function initGraph(){
+  const W=document.getElementById('graph-svg').clientWidth||680;
+  const H=document.getElementById('graph-svg').clientHeight||450;
+  const nodes=[
+    ...AREAS.map(a=>({id:a.id,sh:a.sh,type:'area',col:a.col,r:13,area:a.id})),
+    ...SUBJECTS.map(s=>({id:s.id,area:s.area,type:'subj',col:colMap[s.area]||'#888',r:Math.max(4,Math.min(7.5,s.e/1.4)),y:s.y,e:s.e,se:s.s,desc:s.desc}))
+  ];
+  const aLinks=SUBJECTS.map(s=>({source:s.id,target:s.area,col:colMap[s.area],ltype:'a',w:2}));
+  const xLinks=XLINKS.map(x=>({source:x.s,target:x.t,col:'rgba(255,255,255,.9)',ltype:'x',w:x.w}));
+  const allLinks=[...aLinks,...xLinks];
+
+  const svg=d3.select('#graph-svg');
+  svg.selectAll('*').remove();
+  svg.append('defs').html(`<filter id="ga"><feGaussianBlur stdDeviation="3.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter><filter id="gb"><feGaussianBlur stdDeviation="2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>`);
+  const g=svg.append('g');
+  svg.call(d3.zoom().scaleExtent([0.15,6]).on('zoom',e=>g.attr('transform',e.transform)));
+
+  const sim=d3.forceSimulation(nodes)
+    .force('link',d3.forceLink(allLinks).id(d=>d.id).distance(l=>{
+      if(l.ltype==='a')return 52;
+      return l.w===3?35:l.w===2?58:88;
+    }).strength(l=>{
+      if(l.ltype==='a')return 0.65;
+      return l.w===3?0.5:l.w===2?0.3:0.13;
+    }))
+    .force('charge',d3.forceManyBody().strength(d=>d.type==='area'?-280:d.e>5?-55:-32))
+    .force('center',d3.forceCenter(W/2,H/2).strength(0.06))
+    .force('collision',d3.forceCollide(d=>d.r+3.5));
+
+  const xSel=g.append('g').selectAll('line').data(xLinks).enter().append('line')
+    .attr('stroke',l=>{const sn=nodes.find(n=>n.id===(l.source?.id||l.source)),tn=nodes.find(n=>n.id===(l.target?.id||l.target));return sn&&tn?mixHex(sn.col,tn.col):'#aaa'})
+    .attr('stroke-opacity',l=>l.w===3?.25:l.w===2?.15:.08)
+    .attr('stroke-width',l=>l.w===3?1.2:l.w===2?.9:.6)
+    .attr('stroke-dasharray',l=>l.w===3?'none':l.w===2?'4 3':'2 3');
+
+  const aSel=g.append('g').selectAll('line').data(aLinks).enter().append('line')
+    .attr('stroke',l=>l.col).attr('stroke-opacity',.18).attr('stroke-width',.65);
+
+  const nsel=g.append('g').selectAll('g').data(nodes).enter().append('g')
+    .style('cursor','pointer')
+    .call(d3.drag()
+      .on('start',(e,d)=>{if(!e.active)sim.alphaTarget(.3).restart();d.fx=d.x;d.fy=d.y})
+      .on('drag',(e,d)=>{d.fx=e.x;d.fy=e.y})
+      .on('end',(e,d)=>{if(!e.active)sim.alphaTarget(0);d.fx=null;d.fy=null}));
+
+  nsel.filter(d=>d.type==='area').append('circle').attr('r',d=>d.r).attr('fill',d=>d.col).attr('filter','url(#ga)').attr('opacity',.88);
+  nsel.filter(d=>d.type==='subj').append('circle').attr('r',d=>d.r).attr('fill',d=>d.col).attr('filter','url(#gb)').attr('opacity',.62);
+  nsel.filter(d=>d.type==='subj').each(function(d){
+    if(progress[d.id]){d3.select(this).select('circle').attr('stroke','#fff').attr('stroke-width',1.5).attr('stroke-opacity',.6);}
+  });
+  nsel.filter(d=>d.type==='area').append('text')
+    .text(d=>d.sh).attr('dy',d=>-d.r-4).attr('text-anchor','middle')
+    .attr('font-size','10px').attr('font-weight','600').attr('fill',d=>d.col)
+    .attr('paint-order','stroke').attr('stroke','#08080f').attr('stroke-width','3.5px')
+    .style('font-family','var(--font-head)');
+
+  const tt=document.getElementById('tooltip');
+  nsel.on('mouseover',(e,d)=>{
+    tt.style.opacity=1;
+    const conn=new Set([d.id]);
+    allLinks.forEach(l=>{const sid=l.source?.id||l.source,tid=l.target?.id||l.target;if(sid===d.id)conn.add(tid);if(tid===d.id)conn.add(sid);});
+    nsel.select('circle').attr('opacity',n=>conn.has(n.id)?1:.08);
+    aSel.attr('stroke-opacity',l=>{const s=l.source?.id||l.source,t=l.target?.id||l.target;return conn.has(s)&&conn.has(t)?.6:.02;});
+    xSel.attr('stroke-opacity',l=>{const s=l.source?.id||l.source,t=l.target?.id||l.target;return conn.has(s)&&conn.has(t)?l.w*.28:.01;});
+    const yr=d.type==='subj'?`<div class="tt-meta">${d.y}º curso · ${d.e} ECTS · ${d.se}</div>`:'';
+    const ar=d.type==='subj'?`<div class="tt-area" style="color:${d.col}">↳ ${d.area}</div>`:'';
+    tt.innerHTML=`<strong>${d.id}</strong>${ar}${yr}`;
+  }).on('mousemove',e=>{
+    let x=e.clientX+16,y=e.clientY-12;
+    if(x+220>window.innerWidth)x=e.clientX-226;
+    tt.style.left=x+'px';tt.style.top=y+'px';
+  }).on('mouseout',()=>{
+    tt.style.opacity=0;
+    nsel.select('circle').attr('opacity',d=>d.type==='area'?.88:.62);
+    aSel.attr('stroke-opacity',.18);
+    xSel.attr('stroke-opacity',l=>l.w===3?.25:l.w===2?.15:.08);
+  }).on('click',(e,d)=>{
+    if(d.type==='subj')openSubject(d.id);
+  });
+
+  sim.on('tick',()=>{
+    aSel.attr('x1',d=>d.source.x).attr('y1',d=>d.source.y).attr('x2',d=>d.target.x).attr('y2',d=>d.target.y);
+    xSel.attr('x1',d=>d.source.x).attr('y1',d=>d.source.y).attr('x2',d=>d.target.x).attr('y2',d=>d.target.y);
+    nsel.attr('transform',d=>`translate(${d.x},${d.y})`);
+  });
+
+  // Store refs for filter
+  window._gNodes=nsel;window._gA=aSel;window._gX=xSel;window._gAllLinks=allLinks;window._gNodes_data=nodes;
+
+  // Search
+  document.getElementById('search').addEventListener('input',function(){
+    const q=this.value.toLowerCase().trim();
+    if(!q){resetGOpacity();return;}
+    const m=new Set();
+    nodes.forEach(n=>{if(n.id.toLowerCase().includes(q)||(n.sh&&n.sh.toLowerCase().includes(q)))m.add(n.id);});
+    nsel.select('circle').attr('opacity',d=>m.has(d.id)?1:.05);
+    aSel.attr('stroke-opacity',l=>{const s=l.source?.id||l.source,t=l.target?.id||l.target;return m.has(s)&&m.has(t)?.5:.01;});
+    xSel.attr('stroke-opacity',l=>{const s=l.source?.id||l.source,t=l.target?.id||l.target;return m.has(s)||m.has(t)?.4:.01;});
+  });
+}
+
+function resetGOpacity(){
+  if(!window._gNodes)return;
+  _gNodes.select('circle').attr('opacity',d=>d.type==='area'?.88:.62);
+  _gA.attr('stroke-opacity',.18);
+  _gX.attr('stroke-opacity',l=>l.w===3?.25:l.w===2?.15:.08);
+}
+function applyYearFilter(y){
+  if(!window._gNodes)return;
+  if(y==='all'){resetGOpacity();return;}
+  const yi=+y;
+  _gNodes.select('circle').attr('opacity',d=>d.type==='area'?.25:d.y===yi?1:.06);
+  _gA.attr('stroke-opacity',l=>{const tn=_gNodes_data.find(n=>n.id===(l.target?.id||l.target));return tn&&tn.y===yi?.5:.02;});
+  _gX.attr('stroke-opacity',l=>{const sn=_gNodes_data.find(n=>n.id===(l.source?.id||l.source)),tn=_gNodes_data.find(n=>n.id===(l.target?.id||l.target));return(sn&&sn.y===yi)||(tn&&tn.y===yi)?l.w*.2:.01;});
+}
+function applyLegendFilter(areaId){
+  if(!window._gNodes)return;
+  const active=new Set([areaId,...SUBJECTS.filter(s=>s.area===areaId).map(s=>s.id)]);
+  _gNodes.select('circle').attr('opacity',n=>active.has(n.id)?1:.06);
+  _gA.attr('stroke-opacity',l=>{const s=l.source?.id||l.source,t=l.target?.id||l.target;return active.has(s)&&active.has(t)?.55:.02;});
+  _gX.attr('stroke-opacity',l=>{const s=l.source?.id||l.source,t=l.target?.id||l.target;return active.has(s)||active.has(t)?.4:.01;});
+}
+function mixHex(a,b){
+  try{const p=c=>{const h=c.replace('#','');return[parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)]};const[ar,ag,ab]=p(a),[br,bg,bb]=p(b);const r=Math.round((ar+br)/2),gg=Math.round((ag+bg)/2),bv=Math.round((ab+bb)/2);return`#${r.toString(16).padStart(2,'0')}${gg.toString(16).padStart(2,'0')}${bv.toString(16).padStart(2,'0')}`;}catch{return'#aaa';}
+}
+
+/* ═══════════════════════════════════════════════
+   LEGEND
+═══════════════════════════════════════════════ */
+function buildLegend(){
+  const el=document.getElementById('area-legend');
+  el.innerHTML='';
+  AREAS.forEach(a=>{
+    const d=document.createElement('div');
+    d.className='al-item';d.dataset.area=a.id;
+    d.innerHTML=`<span class="al-dot" style="background:${a.col}"></span>${a.sh}`;
+    d.addEventListener('click',function(){
+      const isOn=this.classList.contains('hi');
+      document.querySelectorAll('.al-item').forEach(x=>x.classList.remove('hi'));
+      if(isOn){activeLegend=null;applyYearFilter(activeYear);}
+      else{this.classList.add('hi');activeLegend=a.id;applyLegendFilter(a.id);}
+    });
+    el.appendChild(d);
+  });
+}
+
+/* ═══════════════════════════════════════════════
+   SUBJECT PANEL
+═══════════════════════════════════════════════ */
+function openSubject(id){
+  const s=SUBJECTS.find(x=>x.id===id);
+  if(!s)return;
+  selectedSubj=id;
+  const area=AREAS.find(a=>a.id===s.area);
+  const col=area?area.col:'#888';
+  document.getElementById('sp-area-badge').textContent=s.area;
+  document.getElementById('sp-area-badge').style.cssText=`background:${col}18;color:${col};border:0.5px solid ${col}44`;
+  document.getElementById('sp-title').textContent=s.id;
+  document.getElementById('sp-meta').innerHTML=
+    `<span class="sp-pill">${s.y}º curso</span><span class="sp-pill">${s.e} ECTS</span><span class="sp-pill">${s.se}</span>`;
+  renderSpTab(activeSpTab);
+  document.getElementById('subject-panel').classList.add('open');
+}
+
+function renderSpTab(tab){
+  document.querySelectorAll('.sp-pane').forEach(p=>p.classList.remove('on'));
+  document.querySelectorAll('.sp-tab').forEach(t=>t.classList.remove('on'));
+  document.querySelector(`.sp-tab[data-tab="${tab}"]`).classList.add('on');
+  document.getElementById('tab-'+tab).classList.add('on');
+  activeSpTab=tab;
+  const s=SUBJECTS.find(x=>x.id===selectedSubj);
+  if(!s)return;
+  const col=(AREAS.find(a=>a.id===s.area)||{col:'#888'}).col;
+
+  if(tab==='info'){
+    const related=XLINKS.filter(l=>l.s===s.id||l.t===s.id).map(l=>l.s===s.id?l.t:l.s).filter((v,i,a)=>a.indexOf(v)===i).slice(0,8);
+    const done=progress[s.id];
+    document.getElementById('tab-info').innerHTML=`
+      <div class="sp-desc">${s.desc||'Sin descripción disponible.'}</div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+        <span style="font-size:12px;color:var(--t2)">Estado de estudio</span>
+        <button onclick="toggleProgress('${s.id}',this)" style="background:${done?'rgba(74,222,128,.15)':'var(--card)'};border:0.5px solid ${done?'rgba(74,222,128,.4)':'var(--border)'};border-radius:8px;color:${done?'#4ade80':'var(--t2)'};font-size:12px;padding:5px 12px;cursor:pointer">${done?'✓ Completada':'Marcar como vista'}</button>
+      </div>
+      <div style="font-size:12px;color:var(--t2);margin-bottom:8px">Asignaturas relacionadas</div>
+      <div class="related-list">${related.map(r=>{const rs=SUBJECTS.find(x=>x.id===r);const rc=(AREAS.find(a=>a.id===(rs?rs.area:''))||{col:'#888'}).col;return`<span class="rel-tag" style="color:${rc};background:${rc}14" onclick="openSubject('${r.replace(/'/g,"\\'")}')">↗ ${r}</span>`}).join('')||'<span style="font-size:12px;color:var(--t3)">Sin relaciones registradas</span>'}</div>`;
+  }
+  if(tab==='biblio'){
+    const bibs=(BIBLIOGRAPHY[s.id]||[]);
+    document.getElementById('tab-biblio').innerHTML= bibs.length?
+      bibs.map(b=>`<div class="bib-item"><span class="bib-type ${b.type}">${b.type}</span><div class="bib-title">${b.t}</div><div class="bib-authors">${b.a} (${b.y})</div><div class="bib-pub">${b.p}</div></div>`).join('')
+      :`<div style="text-align:center;padding:30px;color:var(--t3);font-size:13px">Sin bibliografía registrada para esta asignatura</div>`;
+  }
+  if(tab==='notes'){
+    const savedNote=notes[s.id]||'';
+    const savedFiles=files[s.id]||[];
+    document.getElementById('tab-notes').innerHTML=`
+      <textarea id="notes-textarea" placeholder="Escribe tus apuntes, ideas clave o resúmenes aquí…">${savedNote}</textarea>
+      <div class="file-upload-area" onclick="document.getElementById('file-input').click()">
+        <div class="upload-ico">📎</div>
+        <strong style="font-size:13px;color:var(--t1)">Adjuntar archivos</strong>
+        <p>PDF, imágenes, Word… (máx. 4MB por archivo)</p>
+      </div>
+      <input type="file" id="file-input" multiple accept=".pdf,.doc,.docx,.txt,.png,.jpg,.jpeg" onchange="handleFiles(event)">
+      <div class="file-list" id="file-list">${savedFiles.map((f,i)=>`<div class="file-item"><span class="file-icon">${fileIcon(f.name)}</span><span class="file-name">${f.name}</span><span class="file-size">${f.size}</span><button class="file-del" onclick="deleteFile(${i})">×</button></div>`).join('')}</div>
+      <button class="note-save-btn" onclick="saveNote()">Guardar apuntes</button>
+      <div class="note-saved" id="note-saved-msg">✓ Guardado</div>`;
+  }
+  if(tab==='cards'){
+    const cards=(FLASHCARDS[s.id]||[]);
+    document.getElementById('tab-cards').innerHTML= cards.length?
+      `<p style="font-size:11px;color:var(--t3);margin-bottom:12px">Toca una tarjeta para ver la respuesta</p>`+
+      cards.map((c,i)=>`<div class="fc-card" onclick="this.classList.toggle('open')"><div class="fc-q">${c.q}</div><div class="fc-a">${c.a}</div><div class="fc-hint">${'○'.repeat(3).split('').map((_,j)=>j===0?'◉':'○').join(' ')} toca para revelar</div></div>`).join('')
+      :`<div style="text-align:center;padding:30px;color:var(--t3);font-size:13px">Tarjetas de estudio no disponibles aún para esta asignatura.<br><br>Puedes añadir tus propias notas en la pestaña <b style="color:var(--t2)">Apuntes</b>.</div>`;
+  }
+}
+
+function toggleProgress(id,btn){
+  progress[id]=!progress[id];
+  Store.set('progress',progress);
+  btn.style.background=progress[id]?'rgba(74,222,128,.15)':'var(--card)';
+  btn.style.color=progress[id]?'#4ade80':'var(--t2)';
+  btn.style.borderColor=progress[id]?'rgba(74,222,128,.4)':'var(--border)';
+  btn.textContent=progress[id]?'✓ Completada':'Marcar como vista';
+  if(currentView==='progress')renderProgress();
+}
+function saveNote(){
+  const ta=document.getElementById('notes-textarea');
+  if(ta){notes[selectedSubj]=ta.value;Store.set('notes',notes);const m=document.getElementById('note-saved-msg');if(m){m.style.opacity=1;setTimeout(()=>m.style.opacity=0,2000);}}
+}
+function handleFiles(e){
+  const list=files[selectedSubj]||[];
+  Array.from(e.target.files).forEach(f=>{
+    if(f.size>4*1024*1024){alert(`${f.name} supera 4MB`);return;}
+    const reader=new FileReader();
+    reader.onload=ev=>{
+      list.push({name:f.name,size:formatSize(f.size),data:ev.target.result});
+      files[selectedSubj]=list;Store.set('files',files);
+      document.getElementById('file-list').innerHTML=list.map((fi,i)=>`<div class="file-item"><span class="file-icon">${fileIcon(fi.name)}</span><span class="file-name">${fi.name}</span><span class="file-size">${fi.size}</span><button class="file-del" onclick="deleteFile(${i})">×</button></div>`).join('');
+    };
+    reader.readAsDataURL(f);
+  });
+  e.target.value='';
+}
+function deleteFile(i){
+  const list=files[selectedSubj]||[];list.splice(i,1);files[selectedSubj]=list;Store.set('files',files);renderSpTab('notes');}
+function fileIcon(name){const ext=(name.split('.').pop()||'').toLowerCase();return{pdf:'📄',doc:'📝',docx:'📝',txt:'📋',png:'🖼️',jpg:'🖼️',jpeg:'🖼️'}[ext]||'📁';}
+function formatSize(b){return b<1024?b+'B':b<1024*1024?(b/1024).toFixed(1)+'KB':(b/(1024*1024)).toFixed(1)+'MB';}
+
+/* ═══════════════════════════════════════════════
+   PROGRESS VIEW
+═══════════════════════════════════════════════ */
+function renderProgress(){
+  const total=SUBJECTS.length,done=Object.keys(progress).filter(k=>progress[k]).length;
+  const totalEcts=SUBJECTS.reduce((s,x)=>s+x.e,0);
+  const doneEcts=SUBJECTS.filter(s=>progress[s.id]).reduce((s,x)=>s+x.e,0);
+  document.getElementById('stats-grid').innerHTML=`
+    <div class="stat-card"><div class="stat-num">${done}/${total}</div><div class="stat-lbl">Asignaturas</div></div>
+    <div class="stat-card"><div class="stat-num">${doneEcts}</div><div class="stat-lbl">ECTS completados</div></div>
+    <div class="stat-card"><div class="stat-num">${Math.round(doneEcts/totalEcts*100)}%</div><div class="stat-lbl">Del grado</div></div>`;
+  const apl=document.getElementById('area-prog-list');
+  apl.innerHTML=AREAS.map(a=>{
+    const subs=SUBJECTS.filter(s=>s.area===a.id);
+    const d=subs.filter(s=>progress[s.id]).length;
+    const pct=subs.length?Math.round(d/subs.length*100):0;
+    return`<div class="area-prog"><div class="ap-header"><span class="ap-name">${a.sh}</span><span class="ap-pct">${d}/${subs.length} · ${pct}%</span></div><div class="ap-bar"><div class="ap-fill" style="width:${pct}%;background:${a.col}"></div></div></div>`;
+  }).join('');
+  const cl=document.getElementById('subj-checklist');
+  cl.innerHTML=SUBJECTS.map(s=>`<div class="sc-item" onclick="openSubjectProgress('${s.id.replace(/'/g,"\\'")}')">
+    <div class="sc-check ${progress[s.id]?'done':''}" style="${progress[s.id]?'':'border-color:'+colMap[s.area]+'55'}">${progress[s.id]?'<svg width="10" height="10" viewBox="0 0 10 10"><polyline points="1.5,5 4,7.5 8.5,2.5" fill="none" stroke="#000" stroke-width="1.5" stroke-linecap="round"/></svg>':''}</div>
+    <span class="sc-name">${s.id}</span>
+    <span class="sc-meta">${s.y}º · ${s.e}e</span>
+  </div>`).join('');
+}
+function openSubjectProgress(id){openSubject(id);setView('graph');}
+
+/* ═══════════════════════════════════════════════
+   PLANNER
+═══════════════════════════════════════════════ */
+function renderPlanner(){
+  const sel=document.getElementById('task-subj-sel');
+  if(sel.options.length<=1){
+    SUBJECTS.forEach(s=>{const o=document.createElement('option');o.value=s.id;o.textContent=s.id.length>30?s.id.slice(0,30)+'…':s.id;sel.appendChild(o);});
+  }
+  renderTasks();
+}
+function renderTasks(){
+  const tl=document.getElementById('task-list');
+  const em=document.getElementById('planner-empty');
+  if(!tasks.length){tl.innerHTML='';em.style.display='block';return;}
+  em.style.display='none';
+  tl.innerHTML=tasks.map((t,i)=>`<div class="task-item">
+    <div class="task-check ${t.done?'done':''}" onclick="toggleTask(${i})">${t.done?'<svg width="10" height="10" viewBox="0 0 10 10"><polyline points="1.5,5 4,7.5 8.5,2.5" fill="none" stroke="#000" stroke-width="1.5" stroke-linecap="round"/></svg>':''}</div>
+    <span class="task-text ${t.done?'done':''}">${t.text}</span>
+    ${t.subj?`<span class="task-badge">${t.subj.length>22?t.subj.slice(0,22)+'…':t.subj}</span>`:''}
+    <span class="task-date">${t.date}</span>
+    <button class="task-del" onclick="deleteTask(${i})">×</button>
+  </div>`).join('');
+}
+function addTask(){
+  const inp=document.getElementById('task-input');
+  const sub=document.getElementById('task-subj-sel');
+  const txt=inp.value.trim();
+  if(!txt)return;
+  const now=new Date();
+  tasks.unshift({text:txt,subj:sub.value,done:false,date:`${now.getDate()}/${now.getMonth()+1}`});
+  Store.set('tasks',tasks);inp.value='';renderTasks();
+}
+function toggleTask(i){tasks[i].done=!tasks[i].done;Store.set('tasks',tasks);renderTasks();}
+function deleteTask(i){tasks.splice(i,1);Store.set('tasks',tasks);renderTasks();}
+
+/* ═══════════════════════════════════════════════
+   VIEW SWITCHING
+═══════════════════════════════════════════════ */
+function setView(v){
+  currentView=v;
+  document.getElementById('graph-view').style.display=v==='graph'?'flex':'none';
+  document.getElementById('progress-view').style.display=v==='progress'?'block':'none';
+  document.getElementById('planner-view').style.display=v==='planner'?'block':'none';
+  document.querySelectorAll('.nav-tab,.bn-item').forEach(b=>{b.classList.toggle('on',b.dataset.view===v);});
+  if(v==='progress')renderProgress();
+  if(v==='planner')renderPlanner();
+  if(v!=='graph')document.getElementById('subject-panel').classList.remove('open');
+}
+
+/* ═══════════════════════════════════════════════
+   INIT
+═══════════════════════════════════════════════ */
+function init(){
+  buildLegend();
+  // Nav tabs
+  document.querySelectorAll('.nav-tab,.bn-item').forEach(b=>b.addEventListener('click',()=>setView(b.dataset.view)));
+  // Year filter
+  document.querySelectorAll('.yr-btn').forEach(b=>b.addEventListener('click',function(){
+    document.querySelectorAll('.yr-btn').forEach(x=>x.classList.remove('on'));
+    this.classList.add('on');activeYear=this.dataset.y;
+    if(activeLegend)applyLegendFilter(activeLegend);
+    else applyYearFilter(activeYear);
+  }));
+  // SP tabs
+  document.querySelectorAll('.sp-tab').forEach(b=>b.addEventListener('click',()=>renderSpTab(b.dataset.tab)));
+  // Close panel
+  document.getElementById('sp-close').addEventListener('click',()=>{document.getElementById('subject-panel').classList.remove('open');selectedSubj=null;});
+  // Add task
+  document.getElementById('add-task-btn').addEventListener('click',addTask);
+  document.getElementById('task-input').addEventListener('keydown',e=>{if(e.key==='Enter')addTask();});
+  // Install banner
+  const ib=document.getElementById('install-banner');
+  if(!Store.get('ib_dismissed'))ib.style.display='flex';
+  document.getElementById('install-ok').addEventListener('click',()=>{ib.style.display='none';Store.set('ib_dismissed',true);});
+  document.getElementById('install-x').addEventListener('click',()=>{ib.style.display='none';Store.set('ib_dismissed',true);});
+  // Graph init after paint
+  requestAnimationFrame(()=>requestAnimationFrame(initGraph));
+}
+
+window.addEventListener('DOMContentLoaded',init);
+window.addEventListener('resize',()=>{if(currentView==='graph')initGraph();});
+</script>
+</body>
+</html>
